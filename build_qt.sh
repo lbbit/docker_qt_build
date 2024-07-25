@@ -107,7 +107,8 @@ git clone https://gitee.com/code_clouds/linuxdeployqt.git
 cd linuxdeployqt
 ${QT_INSTALL_X86_DIR}/bin/qmake
 make -j$(QT_BUILD_CORES)
-make install
+# install
+cp bin/linuxdeployqt /usr/local/bin/
 popd # $QT_TOP_DIR
 rm -rf linuxdeployqt
 echo "build linuxdeployqt done"

@@ -42,9 +42,6 @@ RUN QT_VERSION=$QT_VERSION QT_MAIN_VERSION=$QT_MAIN_VERSION /qt/build/build_qt.s
 
 RUN mkdir -p /qt/code
 
-# 默认你无屏幕显示，方便运行Qt测试用例程序
-ENV QT_QPA_PLATFORM offscreen
-
 WORKDIR /qt/code
 
 CMD ["bash"]
