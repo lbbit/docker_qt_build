@@ -15,5 +15,5 @@ sudo -E docker run -it \
 	-v /tmp/.X11-unix:/tmp/.X11-unix \
 	-v ./code:/qt/code \
 	-e DISPLAY=$DISPLAY \
-	--name qt-builder \
+	--name qt_builder_sh \
 	hc_sw/qt_builder

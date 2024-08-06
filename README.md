@@ -49,6 +49,15 @@
 ```bash
 # 启动一个交互式容器，并挂载当前目录下的 `code` 目录到容器的 `/qt/code` 目录
 docker run -it -v ./code:/qt/code --name qt_builder_sh hc_sw/qt_builder
+
+# 使用run脚本创建交互式容器
+./docker-run-shell.sh
+
+# 使用start脚本启动已经存在的容器
+./docker-start-shell.sh
+
+# 新建一个shell进入正在运行的容器
+docker exec -it qt_builder_sh bash
 ```
 
 ### 编译Qt应用

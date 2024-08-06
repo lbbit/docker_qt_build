@@ -5,4 +5,4 @@
 # server.
 xhost +
 
-sudo -E docker start qt-builder --attach --interactive
+sudo -E docker start qt_builder_sh --attach --interactive
