@@ -1,6 +1,6 @@
 #! /bin/bash
 set -e # 失败立即退出
-
+set -x
 SCRIPT_PATH=`readlink -f $0`
 QT_TOP_DIR=`dirname $SCRIPT_PATH`
 
@@ -10,20 +10,27 @@ QT_TOP_DIR=`dirname $SCRIPT_PATH`
 QT_INSTALL_X86_DIR=/opt/Qt${QT_VERSION}/${QT_VERSION}/gcc_64
 QT_INSTALL_AARCH64_DIR=/opt/Qt${QT_VERSION}/${QT_VERSION}/aarch64
 QT_INSTALL_ARMV7_DIR=/opt/Qt${QT_VERSION}/${QT_VERSION}/armv7
-QT_SOURCE_URL="https://download.qt.io/official_releases/qt/${QT_MAIN_VERSION}/${QT_VERSION}/single/qt-everywhere-src-${QT_VERSION}.tar.xz"
+QT_SOURCE_URL="https://download.qt.io/archive/qt/${QT_MAIN_VERSION}/${QT_VERSION}/single/qt-everywhere-src-${QT_VERSION}.tar.xz"
 QT_SOURCE_TAR="qt-everywhere-src-${QT_VERSION}.tar.xz"
 QT_SOURCE_DIR="qt-everywhere-src-${QT_VERSION}"
 QT_BUILD_CORES=$(($(nproc) - 1))
 
 # download qt source
 echo "download qt source, url: $QT_SOURCE_URL"
+#wget -e "http_proxy=http://10.1.8.1:1080" -e "https_proxy=http://10.1.8.1:1080" $QT_SOURCE_URL
 wget $QT_SOURCE_URL
-tar -xvf $QT_SOURCE_TAR
+tar -xvf $QT_SOURCE_TAR > /dev/null
 
+TARGET_VERSION="5.15"
 # ===build x86_64===
 echo "start build x86_64..."
 pushd $QT_TOP_DIR
 QT_BUILD_DIR="build_x86"
+if [ $(echo "$QT_MAIN_VERSION < $TARGET_VERSION" | bc) -eq 1 ]; then
+    VER_DIFF_FLAGS="-skip qtquick3d"
+else
+    VER_DIFF_FLAGS="-bundled-xcb-xinput"
+fi
 mkdir ${QT_BUILD_DIR} && cd ${QT_BUILD_DIR}
 ../${QT_SOURCE_DIR}/configure \
 -verbose \
@@ -38,7 +45,7 @@ mkdir ${QT_BUILD_DIR} && cd ${QT_BUILD_DIR}
 -nomake examples \
 -make libs \
 -prefix ${QT_INSTALL_X86_DIR} \
--xcb -xcb-xlib -bundled-xcb-xinput
+-xcb -xcb-xlib ${VER_DIFF_FLAGS}
 make -j$(QT_BUILD_CORES)
 make install
 popd # $QT_TOP_DIR
@@ -51,6 +58,11 @@ echo "build x86_64 done"
 echo "start build aarch64..."
 pushd $QT_TOP_DIR
 QT_BUILD_DIR="build_aarch64"
+if [ $(echo "$QT_MAIN_VERSION < $TARGET_VERSION" | bc) -eq 1 ]; then
+    VER_DIFF_FLAGS="-skip qtquick3d"
+else
+    VER_DIFF_FLAGS=""
+fi
 mkdir ${QT_BUILD_DIR} && cd ${QT_BUILD_DIR}
 ../${QT_SOURCE_DIR}/configure \
 -verbose \
@@ -59,7 +71,7 @@ mkdir ${QT_BUILD_DIR} && cd ${QT_BUILD_DIR}
 -shared \
 -confirm-license \
 -nomake tests \
--no-opengl \
+-no-opengl ${VER_DIFF_FLAGS} \
 -skip qtwebengine \
 -skip qtlocation \
 -nomake examples \
@@ -77,6 +89,11 @@ echo "build aarch64 done"
 echo "start build armv7..."
 pushd $QT_TOP_DIR
 QT_BUILD_DIR="build_armv7"
+if [ $(echo "$QT_MAIN_VERSION < $TARGET_VERSION" | bc) -eq 1 ]; then
+    VER_DIFF_FLAGS="-skip qtquick3d"
+else
+    VER_DIFF_FLAGS=""
+fi
 mkdir ${QT_BUILD_DIR} && cd ${QT_BUILD_DIR}
 sed -i 's/arm-linux-gnueabi-/arm-linux-gnueabihf-/g' ../${QT_SOURCE_DIR}/qtbase/mkspecs/linux-arm-gnueabi-g++/qmake.conf
 ../${QT_SOURCE_DIR}/configure \
@@ -86,7 +103,7 @@ sed -i 's/arm-linux-gnueabi-/arm-linux-gnueabihf-/g' ../${QT_SOURCE_DIR}/qtbase/
 -shared \
 -confirm-license \
 -nomake tests \
--no-opengl \
+-no-opengl ${VER_DIFF_FLAGS} \
 -skip qtwebengine \
 -skip qtlocation \
 -nomake examples \

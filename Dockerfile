@@ -5,7 +5,7 @@ ENV QT_VERSION 5.15.2
 
 # Build prerequisites
 RUN apt-get -y update && apt-get -y install qtbase5-dev \
-	build-essential python
+	build-essential python bc
 
 # xcb dependencies
 RUN apt-get -y update && apt-get -y install libfontconfig1-dev libfreetype6-dev libx11-dev \
